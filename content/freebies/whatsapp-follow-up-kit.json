@@ -1,0 +1,111 @@
+{
+  "slug": "whatsapp-follow-up-kit",
+  "published": true,
+  "badge": "FREE",
+  "title": "WhatsApp Customer Follow-Up Kit",
+  "tagline": "Stop losing sales to people who said 'I'll get back to you'.",
+  "description": "A simple system for small business owners to track every WhatsApp lead, follow up at the right time, and turn more chats into paid orders. Message templates, a tracking sheet layout and a daily routine. No paid tools.",
+  "note": "Free. Works on your phone. Takes about 20 minutes to set up.",
+  "minSeconds": 8,
+  "platforms": ["instagram", "tiktok", "facebook"],
+  "cta": {
+    "title": "Want this running automatically for your business?",
+    "text": "I build custom lead tracking and follow-up systems for small businesses. Tell me how you sell today and I will show you what can be automated.",
+    "label": "Chat with me on WhatsApp",
+    "href": "https://wa.me/2347066530998"
+  },
+  "blocks": [
+    {
+      "type": "callout",
+      "title": "The idea in one line",
+      "text": "Most sales are not lost on the first chat. They are lost because nobody followed up. This kit makes following up a 10 minute daily habit instead of something you remember by luck."
+    },
+    {
+      "type": "steps",
+      "title": "Set it up in 5 steps",
+      "steps": [
+        {
+          "title": "Make your tracking sheet",
+          "text": "Open Google Sheets and create these columns: Name, Phone, What they want, Price quoted, Stage, Last contact, Next follow-up, Notes. Add a dropdown on Stage with: New, Quoted, Following up, Paid, Lost."
+        },
+        {
+          "title": "Log every new chat the same day",
+          "text": "The moment someone messages you about buying, add one row. Do not trust your memory or your chat list. If it is not in the sheet, it does not exist."
+        },
+        {
+          "title": "Set the next follow-up date immediately",
+          "text": "Every row must have a Next follow-up date. Use this rhythm: day 1, day 3, day 7, day 14. After day 14 mark it Lost or move it to a monthly list.",
+          "prompt": {
+            "label": "Highlight rows due today (conditional formatting formula)",
+            "text": "=$G2<=TODAY()"
+          }
+        },
+        {
+          "title": "Send the right message for the stage",
+          "text": "Use the templates below. Keep it short and personal, and always end with one easy question they can answer in a word.",
+          "prompt": {
+            "label": "Day 1 - after you send a price",
+            "text": "Hi [Name], just confirming you got the details for [product/service]. Any question I can answer for you? I can also hold it for you till [day]."
+          }
+        },
+        {
+          "title": "Do a 10 minute follow-up round every morning",
+          "text": "Filter the sheet to rows where Next follow-up is today or earlier. Message each one, update Last contact and set the next date. Done before you open your shop."
+        }
+      ]
+    },
+    {
+      "type": "groups",
+      "title": "Message templates (tap to copy)",
+      "intro": "Replace the brackets. Adjust the tone to how you normally talk to your customers.",
+      "groups": [
+        {
+          "name": "Day 3 - gentle nudge",
+          "items": [
+            "Hi [Name], checking in on [product]. Still interested? I can send you pictures or a short video if that helps.",
+            "Good morning [Name]. Just a quick one, have you decided on [product]? Stock is moving this week."
+          ]
+        },
+        {
+          "name": "Day 7 - add value",
+          "items": [
+            "Hi [Name], a customer just collected [product] and loved it. Want me to send you what she said?",
+            "Hello [Name], I have a small offer this week on [product]. Should I reserve one for you?"
+          ]
+        },
+        {
+          "name": "Day 14 - last message",
+          "items": [
+            "Hi [Name], I don't want to disturb you. Should I close your order for now, or keep it open for you? Either is fine.",
+            "Hello [Name], final check on [product]. If the timing is not right, no wahala, just message me whenever you are ready."
+          ]
+        },
+        {
+          "name": "After payment",
+          "items": [
+            "Thank you [Name], payment received. Your order will be ready by [day/time]. I will message you when it is on the way.",
+            "Hi [Name], hope you are enjoying [product]. If you are happy, would you recommend me to one friend? I will give them a good price."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Rules that make it work"
+    },
+    {
+      "type": "list",
+      "items": [
+        "One follow-up message per touch. Never send three in a row.",
+        "Always ask one easy question, so replying takes them five seconds.",
+        "Never write 'just following up' alone. Add a reason: a photo, a deadline, an offer or a customer story.",
+        "Review the Lost rows once a month. Some will be ready to buy now."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Check yourself every Friday",
+      "text": "Count how many rows moved to Paid this week and how many leads you added. If leads are high and Paid is low, your follow-up is the problem. If leads are low, your posts are."
+    }
+  ]
+}

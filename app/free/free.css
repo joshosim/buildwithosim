@@ -1,0 +1,52 @@
+/* Scoped under .fz. Uses the site design tokens from globals.css, so it follows light/dark automatically. */
+.fz { color: var(--fg); line-height: 1.55; --err: #e5484d; }
+.fz *, .fz *::before, .fz *::after { box-sizing: border-box; }
+.fz-wrap { max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; }
+.fz-head { margin-bottom: 28px; }
+.fz-badge { display: inline-block; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px; }
+.fz h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; margin: 14px 0 10px; letter-spacing: -.02em; }
+.fz h2 { font-size: 22px; margin: 36px 0 8px; letter-spacing: -.01em; }
+.fz h3 { font-size: 16px; margin: 0 0 4px; }
+.fz-lead { color: var(--muted); font-size: 17px; margin: 0; }
+.fz-note { color: var(--accent); font-size: 14px; margin: 10px 0 0; }
+.fz-p { color: var(--muted); margin: 4px 0 10px; }
+.fz-card, .fz-callout, .fz-prompt, .fz-copyall, .fz-email, .fz-cta { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.fz-tile { display: block; color: inherit; text-decoration: none; }
+.fz-tile:hover { border-color: var(--accent); }
+.fz-grid { display: grid; gap: 14px; }
+.fz-gate-step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.fz-gate-step:last-of-type { border-bottom: 0; }
+.fz-gate-step.off { opacity: .45; }
+.fz-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--line); font-weight: 700; font-size: 14px; }
+.fz-gate-step.done .fz-num { background: var(--accent); color: var(--accent-contrast); }
+.fz-btn { display: inline-block; background: var(--accent); color: var(--accent-contrast); border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; font-family: inherit; }
+.fz-btn:disabled { opacity: .4; cursor: not-allowed; }
+.fz-btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.fz-btn.ghost:hover { border-color: var(--accent); }
+.fz-link { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+.fz-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.fz-error { color: var(--err); margin: 12px 0 0; font-size: 14px; }
+.fz-blocks { margin-top: 20px; }
+.fz-copyall, .fz-email { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.fz-email { flex-direction: column; align-items: stretch; }
+.fz-copyall strong, .fz-email strong { display: block; }
+.fz-copyall span, .fz-email span { color: var(--muted); font-size: 14px; }
+.fz-email input { flex: 1; min-width: 200px; background: var(--bg); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 10px; padding: 11px 12px; font-size: 15px; font-family: inherit; }
+.fz-copy { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.fz-prompt { margin: 10px 0 4px; background: var(--bg); }
+.fz-prompt-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+.fz-prompt p { margin: 0; white-space: pre-wrap; font-size: 15px; }
+.fz-progress { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.fz-step { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.fz-step.done h3 { text-decoration: line-through; color: var(--muted); }
+.fz-check { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-weight: 700; cursor: pointer; }
+.fz-step.done .fz-check { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.fz-list { color: var(--muted); padding-left: 20px; }
+.fz-callout { border-left: 3px solid var(--accent); margin: 18px 0; }
+.fz-callout p { margin: 4px 0 0; color: var(--muted); }
+.fz-group { margin: 16px 0; }
+.fz-chip { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: 15px; }
+.fz-cta { margin-top: 40px; border-color: var(--accent); text-align: center; }
+.fz-cta h2 { margin-top: 0; }
+.fz-cta p { color: var(--muted); }
+@media (max-width: 480px) { .fz-btn { width: 100%; text-align: center; } .fz-row .fz-btn { width: auto; flex: 1; } }
