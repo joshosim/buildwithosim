@@ -1,0 +1,38 @@
+{
+  "slug": "change-me",
+  "published": false,
+  "badge": "FREE",
+  "title": "Kit title",
+  "tagline": "One line shown on the /free list.",
+  "description": "Two or three sentences on what they get and why it is worth their time.",
+  "note": "Free. Works on phone. No paid tools.",
+  "minSeconds": 8,
+  "platforms": ["instagram", "tiktok", "facebook"],
+  "cta": {
+    "title": "Need this built for your business?",
+    "text": "Tell me what you sell and I will show you what can be automated.",
+    "label": "Chat with me on WhatsApp",
+    "href": "https://wa.me/2347066530998"
+  },
+  "blocks": [
+    { "type": "heading", "text": "Section title" },
+    { "type": "text", "text": "A paragraph." },
+    { "type": "list", "items": ["Point one", "Point two"] },
+    { "type": "callout", "title": "Heads up", "text": "Highlighted note." },
+    { "type": "prompt", "label": "COPY THIS", "text": "Text with a copy button." },
+    {
+      "type": "steps",
+      "title": "Do it in steps",
+      "steps": [
+        { "title": "Step one", "text": "What to do.", "prompt": { "label": "PASTE THIS", "text": "Optional copyable text." } }
+      ]
+    },
+    {
+      "type": "groups",
+      "title": "Swipe file",
+      "intro": "Optional intro.",
+      "groups": [{ "name": "Group name", "items": ["Tap-to-copy line one", "Tap-to-copy line two"] }]
+    },
+    { "type": "download", "label": "Download the PDF", "href": "/downloads/example.pdf" }
+  ]
+}

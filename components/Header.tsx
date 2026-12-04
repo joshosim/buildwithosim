@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: '#projects', label: 'Work' },
   { href: '#services', label: 'Services' },
   { href: '#about', label: 'About' },
+  { href: '/free', label: 'Free kits' },
   { href: '/music', label: 'Music' },
   { href: '#contact', label: 'Contact' },
 ]
