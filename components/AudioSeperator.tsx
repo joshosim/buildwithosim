@@ -213,6 +213,7 @@ export default function AudioSeparator() {
     const [file, setFile] = useState<File | null>(null)
     const [fileError, setFileError] = useState<string | null>(null)
     const [duration, setDuration] = useState<number | null>(null)
+    const [isCheckingDuration, setIsCheckingDuration] = useState(false)
     const [dragging, setDragging] = useState(false)
 
     const [modelId, setModelId] = useState('')
@@ -226,6 +227,8 @@ export default function AudioSeparator() {
 
     const abortRef = useRef<AbortController | null>(null)
     const jobIdRef = useRef<string | null>(null)
+    const durationProbeRef = useRef<HTMLAudioElement | null>(null)
+    const durationUrlRef = useRef<string | null>(null)
 
     /* Load models + limits once. */
     useEffect(() => {
@@ -254,6 +257,11 @@ export default function AudioSeparator() {
             abortRef.current?.abort()
             const id = jobIdRef.current
             if (id && API_BASE) fetch(`${API_BASE}/jobs/${id}`, { method: 'DELETE', keepalive: true }).catch(() => { })
+            if (durationProbeRef.current) {
+                durationProbeRef.current.onloadedmetadata = null
+                durationProbeRef.current.onerror = null
+            }
+            if (durationUrlRef.current) URL.revokeObjectURL(durationUrlRef.current)
         }
     }, [])
 
@@ -263,6 +271,16 @@ export default function AudioSeparator() {
         (next: File | null) => {
             setFileError(null)
             setDuration(null)
+            setIsCheckingDuration(false)
+            if (durationProbeRef.current) {
+                durationProbeRef.current.onloadedmetadata = null
+                durationProbeRef.current.onerror = null
+                durationProbeRef.current = null
+            }
+            if (durationUrlRef.current) {
+                URL.revokeObjectURL(durationUrlRef.current)
+                durationUrlRef.current = null
+            }
             if (!next) return setFile(null)
             if (catalog) {
                 const ext = `.${next.name.split('.').pop()?.toLowerCase() ?? ''}`
@@ -281,15 +299,27 @@ export default function AudioSeparator() {
             }
             setFile(next)
 
-            // Read the duration locally for display only; the engine enforces the real limit.
             const probe = new Audio()
             const url = URL.createObjectURL(next)
+            durationProbeRef.current = probe
+            durationUrlRef.current = url
+            setIsCheckingDuration(true)
             probe.preload = 'metadata'
             probe.onloadedmetadata = () => {
-                if (Number.isFinite(probe.duration)) setDuration(probe.duration)
+                if (durationProbeRef.current !== probe) return
+                if (Number.isFinite(probe.duration)) {
+                    setDuration(probe.duration)
+                }
+                setIsCheckingDuration(false)
                 URL.revokeObjectURL(url)
+                durationUrlRef.current = null
             }
-            probe.onerror = () => URL.revokeObjectURL(url)
+            probe.onerror = () => {
+                if (durationProbeRef.current !== probe) return
+                setIsCheckingDuration(false)
+                URL.revokeObjectURL(url)
+                durationUrlRef.current = null
+            }
             probe.src = url
         },
         [catalog],
@@ -327,7 +357,13 @@ export default function AudioSeparator() {
     }
 
     const handleSeparate = async () => {
-        if (!file || !catalog || !model) return
+        if (
+            !file ||
+            !catalog ||
+            !model ||
+            isCheckingDuration ||
+            (duration !== null && duration > catalog.limits.max_duration_seconds)
+        ) return
         abortRef.current?.abort()
         discardRemoteJob()
         const controller = new AbortController()
@@ -364,6 +400,9 @@ export default function AudioSeparator() {
     const busy = phase === 'uploading' || phase === 'processing'
     const stems = job?.stems ?? []
     const progress = job?.progress ?? null
+    const trackIsTooLong = Boolean(
+        catalog && duration !== null && duration > catalog.limits.max_duration_seconds,
+    )
 
     /* ---------------------------------------------------------------------- */
 
@@ -380,8 +419,8 @@ export default function AudioSeparator() {
 
             <div className="mb-9 sm:mb-12">
                 <div className="relative z-10">
-                    <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                        Osim Audio Lab <span className="px-1 text-zinc-600">/</span> Stem Studio
+                    <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-300">
+                        Osim Audio Lab <span className="px-1 text-zinc-600">/</span> Professional Stem Studio
                     </p>
                     <h2 id="separator-title" className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.045em] text-white sm:text-6xl">
                         Separate the parts.
@@ -443,7 +482,7 @@ export default function AudioSeparator() {
                             {catalog && (
                                 <span className="mt-2 text-[10px] uppercase tracking-[0.14em] text-zinc-500">
                                     {catalog.limits.allowed_extensions.map((e) => e.slice(1).toUpperCase()).join(' · ')} · up to{' '}
-                                    {catalog.limits.max_upload_mb} MB · up to {formatClock(catalog.limits.max_duration_seconds)} long
+                                    {catalog.limits.max_upload_mb} MB · max track length {formatClock(catalog.limits.max_duration_seconds)}
                                 </span>
                             )}
                         </label>
@@ -465,10 +504,26 @@ export default function AudioSeparator() {
                                 {duration !== null && (
                                     <>
                                         <dt className="text-slate-400">Length</dt>
-                                        <dd className="text-slate-100">{formatClock(duration)}</dd>
+                                        <dd className={trackIsTooLong ? 'font-medium text-rose-300' : 'text-slate-100'}>
+                                            {formatClock(duration)}
+                                            {catalog && <span className="ml-2 text-xs text-slate-500">/ {formatClock(catalog.limits.max_duration_seconds)} max</span>}
+                                        </dd>
+                                    </>
+                                )}
+                                {isCheckingDuration && (
+                                    <>
+                                        <dt className="text-slate-400">Length</dt>
+                                        <dd className="text-slate-400">Checking before upload…</dd>
                                     </>
                                 )}
                             </dl>
+                        )}
+
+                        {trackIsTooLong && catalog && duration !== null && (
+                            <p role="alert" className="mt-3 rounded-lg border border-rose-400/25 bg-rose-500/[0.08] px-4 py-3 text-sm text-rose-200">
+                                This track is {formatClock(duration)}. The maximum length is{' '}
+                                {formatClock(catalog.limits.max_duration_seconds)}. Choose a shorter track; it won’t be uploaded.
+                            </p>
                         )}
 
                         {/* Controls ---------------------------------------- */}
@@ -518,10 +573,10 @@ export default function AudioSeparator() {
                         <button
                             type="button"
                             onClick={handleSeparate}
-                            disabled={!file || !catalog || busy}
-                            className="mt-5 w-full rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:bg-white/[0.07] disabled:text-zinc-500"
+                            disabled={!file || !catalog || busy || isCheckingDuration || trackIsTooLong}
+                            className="mt-5 w-full rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/30 transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:bg-white/[0.07] disabled:text-zinc-500 disabled:shadow-none"
                         >
-                            {busy ? 'Working…' : 'Separate'}
+                            {busy ? 'Working…' : isCheckingDuration ? 'Checking track length…' : 'Create stems'}
                         </button>
                     </>
                 )}
