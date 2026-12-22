@@ -208,7 +208,7 @@ export default function AudioSeparator() {
     const [fetchError, setCatalogError] = useState<string | null>(null)
     const catalogError = API_BASE
         ? fetchError
-        : 'NEXT_PUBLIC_STEM_API_URL is not set. Add it to .env.local and restart the dev server.'
+        : 'The stem separator is not available right now. Please check back later.'
 
     const [file, setFile] = useState<File | null>(null)
     const [fileError, setFileError] = useState<string | null>(null)
@@ -225,10 +225,20 @@ export default function AudioSeparator() {
     const [error, setError] = useState<string | null>(null)
     const [connectionRetry, setConnectionRetry] = useState(0)
 
+    const [elapsed, setElapsed] = useState(0)
+
     const abortRef = useRef<AbortController | null>(null)
     const jobIdRef = useRef<string | null>(null)
     const durationProbeRef = useRef<HTMLAudioElement | null>(null)
     const durationUrlRef = useRef<string | null>(null)
+
+    /* Show how long processing has taken, so a long job doesn't look frozen. */
+    useEffect(() => {
+        if (phase !== 'processing') return
+        const startedAt = Date.now()
+        const timer = setInterval(() => setElapsed((Date.now() - startedAt) / 1000), 1000)
+        return () => clearInterval(timer)
+    }, [phase])
 
     /* Load models + limits once. */
     useEffect(() => {
@@ -246,7 +256,7 @@ export default function AudioSeparator() {
             })
             .catch((err) => {
                 if (err?.name === 'AbortError') return
-                setCatalogError("Couldn't reach the separation engine. Start it and check NEXT_PUBLIC_STEM_API_URL.")
+                setCatalogError("Couldn't reach the separation engine. Please refresh in a minute.")
             })
         return () => controller.abort()
     }, [])
@@ -344,6 +354,12 @@ export default function AudioSeparator() {
         while (!signal.aborted) {
             const res = await fetchJobStatus(`${API_BASE}/jobs/${jobId}`, signal, setConnectionRetry)
             setConnectionRetry(0)
+            // The engine keeps jobs in memory, so a 404 here usually means it restarted mid-job.
+            if (res.status === 404) {
+                throw new ApiError(
+                    'The engine lost this job before it finished, most likely because it restarted. Please try again, or use a shorter track.',
+                )
+            }
             if (!res.ok) throw new ApiError(await readError(res))
             const current = (await res.json()) as Job
             setJob(current)
@@ -373,6 +389,7 @@ export default function AudioSeparator() {
         setJob(null)
         setConnectionRetry(0)
         setUploadFraction(0)
+        setElapsed(0)
         setPhase('uploading')
 
         const form = new FormData()
@@ -598,6 +615,9 @@ export default function AudioSeparator() {
                                         : 'Estimate based on the model’s processed segments; it can pause between segments.'
                                 }
                             />
+                        )}
+                        {phase === 'processing' && (
+                            <p className="mt-2 font-mono text-xs text-zinc-500">Time elapsed {formatClock(elapsed)}</p>
                         )}
                         <button
                             type="button"
