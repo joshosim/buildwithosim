@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: '#projects', label: 'Work' },
   { href: '#services', label: 'Services' },
   { href: '#about', label: 'About' },
+  { href: '/ai', label: 'Learn AI' },
   { href: '/music', label: 'Music' },
   { href: '#contact', label: 'Contact' },
 ]
@@ -48,15 +49,15 @@ export default function Header() {
         <nav className="hidden md:flex items-center gap-8">
           {NAV_LINKS.map((link) => {
             const href = sectionHref(link.href)
-            const isMusicPage = link.href === '/music' && pathname === '/music'
+            const isCurrentPage = link.href === pathname
 
             return (
               <Link
                 key={link.href}
                 href={href}
-                aria-current={isMusicPage ? 'page' : undefined}
+                aria-current={isCurrentPage ? 'page' : undefined}
                 className={`text-sm font-medium transition-colors ${
-                  isMusicPage ? 'text-fg' : 'text-muted hover:text-fg'
+                  isCurrentPage ? 'text-fg' : 'text-muted hover:text-fg'
                 }`}
               >
                 {link.label}
@@ -88,15 +89,15 @@ export default function Header() {
           <nav className="max-w-6xl mx-auto py-4 flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const href = sectionHref(link.href)
-              const isMusicPage = link.href === '/music' && pathname === '/music'
+              const isCurrentPage = link.href === pathname
 
               return (
                 <Link
                   key={link.href}
                   href={href}
-                  aria-current={isMusicPage ? 'page' : undefined}
+                  aria-current={isCurrentPage ? 'page' : undefined}
                   className={`py-3 text-base font-medium transition-colors border-b border-line last:border-b-0 ${
-                    isMusicPage ? 'text-fg' : 'text-muted hover:text-fg'
+                    isCurrentPage ? 'text-fg' : 'text-muted hover:text-fg'
                   }`}
                   onClick={() => setIsOpen(false)}
                 >
