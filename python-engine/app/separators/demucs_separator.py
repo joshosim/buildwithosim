@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import shutil
 import threading
 from collections import OrderedDict
 from collections.abc import Callable
@@ -20,12 +21,24 @@ from ..config import Settings
 from ..errors import SeparationCancelled, SeparationError
 from ..jobs import STAGE_DECODING, STAGE_ENCODING, STAGE_LOADING_MODEL, STAGE_SEPARATING
 from ..progress import fraction_complete
+from ..streaming import (
+    DecodeError,
+    WindowSeparator,
+    decode_to_raw,
+    encode_stem,
+    mix_statistics,
+    separate_in_windows,
+)
 from .base import OutputStem, ProgressReporter
 
 logger = logging.getLogger("stem_engine.demucs")
 
 OVERLAP = 0.25  # Demucs' own default; used for separation and kept explicit here.
 MP3_BITRATE = 320
+# Only one window of audio is in memory at once, whatever the track length.
+SEGMENTS_PER_WINDOW = 5
+FALLBACK_WINDOW_SECONDS = 30
+WINDOW_OVERLAP_SECONDS = 2
 
 
 def demucs_installed() -> bool:
@@ -46,6 +59,16 @@ def _segment_frames(separator: Any) -> int:
     if not segment:
         return 0
     return int(float(segment) * separator.samplerate)
+
+
+def _window_frames(separator: Any) -> int:
+    """A window that fills whole model segments, so little work is wasted on padding."""
+    segment = _segment_frames(separator)
+    if not segment:
+        return FALLBACK_WINDOW_SECONDS * separator.samplerate
+    stride = int((1 - OVERLAP) * segment)
+    # Leave room for the up-to-0.5 s padding that Demucs' random shift adds.
+    return SEGMENTS_PER_WINDOW * stride - separator.samplerate // 2
 
 
 class _ProgressTracker:
@@ -158,55 +181,115 @@ class DemucsSeparator:
         if is_cancelled():
             raise SeparationCancelled
 
-        with loaded.lock:
-            separator = loaded.separator
-            if set(separator.model.sources) != set(spec.native_stems):
-                logger.error("model %s reports sources %s", spec.demucs_name, separator.model.sources)
-                raise SeparationError(
-                    "model_mismatch",
-                    "The loaded model doesn't produce the stems this option promises, so the job was stopped.",
-                )
+        output_dir.mkdir(parents=True, exist_ok=True)
+        scratch = output_dir / "scratch"
+        scratch.mkdir(exist_ok=True)
+        try:
+            with loaded.lock:
+                separator = loaded.separator
+                if set(separator.model.sources) != set(spec.native_stems):
+                    logger.error("model %s reports sources %s", spec.demucs_name, separator.model.sources)
+                    raise SeparationError(
+                        "model_mismatch",
+                        "The loaded model doesn't produce the stems this option promises, so the job was stopped.",
+                    )
+
+                report(STAGE_DECODING, None)
+                try:
+                    raw = scratch / "mix.f32"
+                    decode_to_raw(input_path, raw, separator.samplerate)
+                    stems = separate_in_windows(
+                        raw,
+                        scratch,
+                        self._window_separator(separator, spec, raw, report, is_cancelled),
+                        window=_window_frames(separator),
+                        overlap=WINDOW_OVERLAP_SECONDS * separator.samplerate,
+                    )
+                    raw.unlink()
+                except KeyboardInterrupt:
+                    raise SeparationCancelled from None
+                except DecodeError as exc:
+                    logger.warning("decode failed: %s", exc)
+                    raise SeparationError(
+                        "decode_failed",
+                        "The audio couldn't be decoded. The file may be corrupt or use an unsupported codec.",
+                    ) from None
+                except Exception as exc:
+                    raise self._explain(exc) from None
+
+            if is_cancelled():
+                raise SeparationCancelled
+
+            report(STAGE_ENCODING, None)
+            try:
+                outputs: list[OutputStem] = []
+                for name in spec.output_stems:
+                    stem_raw, peak = stems[name]
+                    path = output_dir / f"{name}.{output_format}"
+                    encode_stem(stem_raw, path, samplerate=separator.samplerate, peak=peak, mp3_bitrate=MP3_BITRATE)
+                    stem_raw.unlink()
+                    outputs.append(OutputStem(name=name, path=path))
+                return outputs
+            except Exception:
+                logger.exception("could not write stems")
+                raise SeparationError("encode_failed", "The separated audio couldn't be saved.") from None
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+    def _window_separator(
+        self,
+        separator: Any,
+        spec: ModelSpec,
+        raw: Path,
+        report: ProgressReporter,
+        is_cancelled: Callable[[], bool],
+    ) -> WindowSeparator:
+        """Run the model on one window and build the stems this option returns."""
+        import torch
+        from demucs.apply import apply_model
+
+        mean, std = mix_statistics(raw)
+        std += 1e-8
+
+        def run(index: int, count: int, audio: Any) -> dict[str, Any]:
+            def scaled_report(stage: str, progress: float | None = None) -> None:
+                if progress is None:
+                    report(stage, index / count)
+                else:
+                    report(stage, (index + progress) / count)
 
             tracker = _ProgressTracker(
-                report,
+                scaled_report,
                 is_cancelled,
                 shifts=self._settings.shifts,
                 segment_frames=_segment_frames(separator),
             )
-            separator.update_parameter(callback=tracker, callback_arg={})
+            mix = torch.from_numpy(audio)
+            estimate = apply_model(
+                separator.model,
+                ((mix - mean) / std)[None],
+                shifts=self._settings.shifts,
+                split=True,
+                overlap=OVERLAP,
+                device=self._resolve_device(),
+                num_workers=self._settings.jobs,
+                progress=False,
+                callback=tracker,
+                callback_arg={"audio_length": audio.shape[1]},
+            )
+            separated = dict(zip(separator.model.sources, estimate[0] * std + mean))
+            tensors = {
+                "vocals": separated["vocals"],
+                "accompaniment": sum(t for name, t in separated.items() if name != "vocals"),
+            }
+            if spec.returns_instrument_stems:
+                tensors.update({name: separated[name] for name in spec.native_stems if name != "vocals"})
+            return {name: tensors[name].cpu().numpy() for name in spec.output_stems}
 
-            report(STAGE_DECODING, None)
-            try:
-                _, separated = separator.separate_audio_file(input_path)
-            except KeyboardInterrupt:
-                raise SeparationCancelled from None
-            except Exception as exc:
-                raise self._explain(exc) from None
-            finally:
-                separator.update_parameter(callback=None, callback_arg={})
-
-        if is_cancelled():
-            raise SeparationCancelled
-
-        report(STAGE_ENCODING, None)
-        try:
-            return self._write_outputs(separated, separator.samplerate, spec, output_dir, output_format)
-        except Exception:
-            logger.exception("could not write stems")
-            raise SeparationError("encode_failed", "The separated audio couldn't be saved.") from None
+        return run
 
     @staticmethod
     def _explain(exc: Exception) -> SeparationError:
-        try:
-            from demucs.api import LoadAudioError
-        except ImportError:  # pragma: no cover - demucs was importable a moment ago
-            LoadAudioError = ()  # type: ignore[assignment]  # noqa: N806
-
-        if isinstance(exc, LoadAudioError):
-            logger.warning("decode failed: %s", exc)
-            return SeparationError(
-                "decode_failed", "The audio couldn't be decoded. The file may be corrupt or use an unsupported codec."
-            )
         if _looks_like_out_of_memory(exc):
             logger.error("out of memory during separation")
             return SeparationError(
