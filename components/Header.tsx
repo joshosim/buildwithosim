@@ -49,7 +49,7 @@ export default function Header() {
         <nav className="hidden md:flex items-center gap-8">
           {NAV_LINKS.map((link) => {
             const href = sectionHref(link.href)
-            const isCurrentPage = link.href === pathname
+            const isCurrentPage = link.href === pathname || pathname.startsWith(`${link.href}/`)
 
             return (
               <Link
@@ -89,7 +89,7 @@ export default function Header() {
           <nav className="max-w-6xl mx-auto py-4 flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const href = sectionHref(link.href)
-              const isCurrentPage = link.href === pathname
+              const isCurrentPage = link.href === pathname || pathname.startsWith(`${link.href}/`)
 
               return (
                 <Link

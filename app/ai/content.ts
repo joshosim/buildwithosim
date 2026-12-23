@@ -1,46 +1,7 @@
-/** All the words on /ai live here, so lessons can be edited without touching layout. */
+/** Words for the /ai hub and video guide. Lessons are in ./course. */
 
 /** Update this whenever you re-check prices, limits or creators. */
 export const CHECKED_ON = '23 December 2026'
-
-export const LESSONS = [
-  {
-    title: 'What AI really is',
-    picture: 'NextWord',
-    text: [
-      'The AI tools people talk about today learned patterns from huge amounts of text, pictures and video. When you ask a question, a chat tool builds its reply piece by piece, choosing what is likely to come next.',
-      'That is why it can sound confident and still be wrong. It is a very capable helper, not an all-knowing one.',
-    ],
-    tryIt: 'Ask a chat tool to explain “electricity” to a 10-year-old, then to an engineer. Compare the two answers.',
-  },
-  {
-    title: 'Choose your first tool',
-    picture: 'ToolPicker',
-    text: [
-      'ChatGPT, Gemini and Claude are chat assistants. All three can be started for free, with limits.',
-      'Do not collect twenty apps. Use one assistant every day for two weeks before adding anything else.',
-    ],
-    tryIt: 'Open one assistant and ask it to plan your week from a rough list of things you must do.',
-  },
-  {
-    title: 'Write a clear prompt',
-    picture: 'PromptParts',
-    text: [
-      'A prompt is your instruction. Say who the AI should act as, what you want, the facts it needs, and how the answer should look.',
-      'If the result misses, do not start again. Reply with what to change: “shorter”, “simpler English”, “add the price”.',
-    ],
-    tryIt: 'You are a shop marketer. Write 3 WhatsApp status posts about fresh catfish delivered on Fridays. Keep each under 30 words.',
-  },
-  {
-    title: 'Check before you trust',
-    picture: 'CheckLoop',
-    text: [
-      'Check names, dates, prices, quotes and anything about health, law or money against a reliable source.',
-      'Never paste passwords, bank details, ID numbers or a customer’s private information into an AI tool.',
-    ],
-    tryIt: 'Ask about something you know very well, such as your own town. Mark every mistake you find.',
-  },
-] as const
 
 export const PRACTICE = [
   'Day 1: Ask ten everyday questions',
