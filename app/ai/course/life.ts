@@ -1,0 +1,90 @@
+import type { Module } from './types'
+
+export const life: Module = {
+  title: 'Use AI in real life',
+  intro: 'Study, writing, research, numbers and job hunting.',
+  lessons: [
+    {
+      slug: 'study',
+      title: 'Learning and studying with AI',
+      summary: 'Use it as a patient tutor, not a shortcut that leaves you empty.',
+      picture: { kind: 'flow', caption: 'A study loop that makes you remember.', steps: ['Ask for a simple explanation', 'Say it back in your words', 'Get quizzed', 'Fix weak points', 'Return in two days'] },
+      sections: [
+        { heading: 'A tutor that never gets tired', text: ['You can ask the same thing five ways without feeling ashamed. Ask for a picture in words, an example from your daily life, or the idea one step at a time.'] },
+        { heading: 'Make your brain do the work', text: ['Reading an explanation feels like learning, but you remember more when you try to recall. Ask to be quizzed, one question at a time, and answer before seeing the solution.'] },
+        { heading: 'Study from your own material', text: ['Tools such as NotebookLM can answer from documents you upload, so you can study your own notes. Open the passage it points to, especially before an exam.'] },
+      ],
+      prompts: [
+        { label: 'Tutor mode', text: 'Act as my tutor for simultaneous equations. Ask me one question at a time. Do not give the answer until I have tried. When I am wrong, show me where my thinking went off.' },
+        { label: 'Study plan', text: 'My exam is in 14 days. These are the topics: [list]. I have 1 hour a day. Make a plan with revision days.' },
+      ],
+      mistakes: ['Copying an answer you cannot explain', 'Studying only from AI and skipping your course material', 'Trusting a worked solution without checking the steps'],
+      practice: ['Pick one hard topic and run tutor mode for 15 minutes.', 'Explain it to a friend without your phone.'],
+      remember: ['Try first, then check', 'Quizzing beats rereading', 'Follow your school’s rules'],
+    },
+    {
+      slug: 'writing',
+      title: 'Writing: messages, letters and reports',
+      summary: 'From rough notes to clear writing that still sounds like you.',
+      picture: { kind: 'flow', caption: 'Keep your own facts and voice.', steps: ['Dump rough notes', 'Name the reader', 'Ask for a draft', 'Correct facts', 'Read aloud'] },
+      sections: [
+        { heading: 'Start with rough notes', text: ['You do not need perfect English to begin. Type the points any way you can, say who will read it and what you want them to do, then ask for a clear draft.'] },
+        { heading: 'Common jobs', text: ['AI is useful for these.'], list: ['A polite request to a landlord', 'An application or appointment letter', 'A weekly report from bullet notes', 'A reply to an unhappy customer', 'Translating a message, then having a speaker of that language check it'] },
+        { heading: 'Make it yours', text: ['Delete phrases you would never say. Add one real detail only you know. Readers can often tell when nobody cared about a message.'] },
+      ],
+      prompts: [
+        { label: 'Polite but firm', text: 'Rewrite my notes as a WhatsApp message to a customer who has not paid for 3 weeks. Polite, firm, under 80 words, no threats. Notes: [paste]' },
+        { label: 'Fix, do not replace', text: 'Correct the grammar in my letter but keep my words and style. List each change you made.\n\n[paste]' },
+      ],
+      mistakes: ['Sending without reading', 'Letting it add promises you never made', 'Using very formal words for a friendly reader'],
+      practice: ['Turn five rough points into a letter.', 'Cut its length by half.'],
+      remember: ['You supply facts and purpose', 'Name the reader', 'Read before sending'],
+    },
+    {
+      slug: 'research',
+      title: 'Research and summarising',
+      summary: 'Find information, compare sources and digest long documents.',
+      picture: { kind: 'flow', caption: 'From question to something you can trust.', steps: ['Ask a narrow question', 'Get sources', 'Open them', 'Compare', 'Write your conclusion'] },
+      sections: [
+        { heading: 'Ask narrow questions', text: ['“Tell me about farming” gives a vague answer. “What should a beginner compare before choosing catfish or poultry farming on a small plot?” gives you something to investigate.'] },
+        { heading: 'Use tools that show sources', text: ['Choose an assistant or research tool that searches the web and links to pages. Prefer official bodies, universities and the original report over a page that repeats it.'] },
+        { heading: 'Summarising long material', text: ['Ask for the main points, then ask what was left out, what is uncertain, and which page each point came from. For contracts and official rules, read the important parts yourself.'] },
+      ],
+      prompts: [{ label: 'Careful summary', text: 'Summarise this document in 8 points. For each point give the page or section. Then list deadlines, fees and conditions separately. If something is unclear, say so.' }],
+      mistakes: ['Stopping at the summary for something you will sign', 'Treating ten copies of one claim as ten sources', 'Ignoring the date of a page'],
+      practice: ['Research a purchase you are considering using two sources.', 'Summarise an article and check three points against it.'],
+      remember: ['Narrow questions', 'Original sources', 'Dates matter'],
+    },
+    {
+      slug: 'numbers',
+      title: 'Spreadsheets and everyday numbers',
+      summary: 'Budgets, sales records and formulas without fear.',
+      picture: { kind: 'grid', caption: 'A simple sales record has one row per sale.', items: [['Date', 'When you sold'], ['Item', 'What you sold'], ['Quantity', 'How many'], ['Price', 'For each one'], ['Total', 'Quantity × price'], ['Paid?', 'Yes or no']] },
+      sections: [
+        { heading: 'Ask for the structure', text: ['Describe what you want to track and ask which columns you need. Put the table in Google Sheets or Excel.'] },
+        { heading: 'Ask for formulas in plain words', text: ['Say “Column C is quantity and column D is price. Give me a formula for the total and explain it.” Test it on a row where you already know the answer.'] },
+        { heading: 'Let records answer questions', text: ['After a month of honest records you can ask which item sells most or which days are slow. Remove customer names first. The AI can only work with what you recorded, so missing sales give wrong conclusions.'] },
+      ],
+      prompts: [{ label: 'Budget', text: 'Help me make a monthly budget in a spreadsheet. Ask for my income and expenses one at a time, then give columns and formulas.' }],
+      mistakes: ['Trusting a total you never tested', 'Mixing business and personal money in one record', 'Letting AI estimate figures you should record'],
+      practice: ['Record one week of spending.', 'Ask for a formula and test it by hand.'],
+      remember: ['Test formulas', 'Good records, good answers', 'You make the money decisions'],
+    },
+    {
+      slug: 'jobs',
+      title: 'CVs, applications and interviews',
+      summary: 'Present your real experience clearly and practise before the day.',
+      picture: { kind: 'flow', caption: 'One application, tailored.', steps: ['Read the job advert', 'List matching experience', 'Tailor your CV', 'Draft the letter', 'Practise answers'] },
+      sections: [
+        { heading: 'Match, do not invent', text: ['Paste the job advert and your true experience. Ask which requirements you meet, which you do not, and how to show the ones you do. Never add a job, certificate or skill you do not have.'] },
+        { heading: 'Write strong lines', text: ['“Responsible for sales” says little. “Served walk-in customers and recorded daily sales” shows the work. Add a number only if it is true.'] },
+        { heading: 'Practise the interview', text: ['Ask the AI to be the interviewer. Answer out loud or by typing, then ask what was unclear.'] },
+        { heading: 'Watch for fake jobs', text: ['Be careful with offers that ask you to pay to be hired, promise very high pay for tiny tasks, or come from a free email address claiming to be a big company.'] },
+      ],
+      prompts: [{ label: 'Mock interview', text: 'Interview me for the job below. One question at a time. After each answer give one strength and one improvement.\n\n[paste advert]' }],
+      mistakes: ['Sending the same letter everywhere', 'Leaving placeholder text in the letter', 'Memorising an AI answer word for word'],
+      practice: ['Rewrite three lines of your CV.', 'Do a five-question mock interview.'],
+      remember: ['Only true claims', 'Tailor each time', 'Practise aloud'],
+    },
+  ],
+}
